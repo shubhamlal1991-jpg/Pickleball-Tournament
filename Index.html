@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pickleball Tournament</title>
+
+<style>
+body {
+  font-family: -apple-system;
+  margin: 0;
+  background: #f2f2f7;
+}
+
+h1 {
+  text-align: center;
+  padding: 10px;
+}
+
+.match {
+  background: white;
+  margin: 10px;
+  padding: 15px;
+  border-radius: 12px;
+}
+
+button {
+  width: 48%;
+  padding: 15px;
+  font-size: 18px;
+  margin: 5px 1%;
+  border-radius: 10px;
+  border: none;
+}
+
+.winA { background: #4CAF50; color: white; }
+.winB { background: #2196F3; color: white; }
+
+table {
+  width: 100%;
+  background: white;
+  margin-top: 10px;
+}
+
+th, td {
+  padding: 8px;
+  text-align: center;
+}
+
+th {
+  background: black;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🏓 Tournament</h1>
+
+<div id="matches"></div>
+
+<h1>📊 Leaderboard</h1>
+<table id="board"></table>
+
+<script>
+
+const players = ["Anurag","Ritu","Chirag","Suneha","Shubham","Sneha"];
+
+let stats = {};
+players.forEach(p => stats[p] = {pts:0,pf:0,pa:0});
+
+const matches = [
+["Anurag","Suneha","Ritu","Sneha"],
+["Shubham","Sneha","Anurag","Chirag"],
+["Ritu","Shubham","Suneha","Sneha"],
+["Anurag","Ritu","Chirag","Suneha"],
+["Chirag","Shubham","Anurag","Sneha"],
+["Ritu","Chirag","Suneha","Shubham"],
+["Anurag","Shubham","Ritu","Suneha"],
+["Chirag","Sneha","Anurag","Ritu"],
+["Shubham","Suneha","Chirag","Sneha"]
+];
+
+function renderMatches() {
+  let el = document.getElementById("matches");
+
+  matches.forEach((m,i)=>{
+    let div = document.createElement("div");
+    div.className = "match";
+
+    div.innerHTML = `
+      <b>Match ${i+1}</b><br><br>
+      <button class="winA" onclick="submit(${i},0)">
+        ${m[0]} + ${m[1]}
+      </button>
+      <button class="winB" onclick="submit(${i},1)">
+        ${m[2]} + ${m[3]}
+      </button>
+    `;
+
+    el.appendChild(div);
+  });
+}
+
+function submit(i, winner) {
+  let m = matches[i];
+
+  let scoreA = 11;
+  let scoreB = 5; // simple default
+
+  if(winner === 0){
+    stats[m[0]].pts+=2;
+    stats[m[1]].pts+=2;
+  } else {
+    stats[m[2]].pts+=2;
+    stats[m[3]].pts+=2;
+    [scoreA,scoreB] = [5,11];
+  }
+
+  [m[0],m[1]].forEach(p=>{stats[p].pf+=scoreA; stats[p].pa+=scoreB});
+  [m[2],m[3]].forEach(p=>{stats[p].pf+=scoreB; stats[p].pa+=scoreA});
+
+  updateBoard();
+}
+
+function updateBoard(){
+  let b = document.getElementById("board");
+  b.innerHTML = `
+    <tr><th>Player</th><th>Pts</th><th>Diff</th></tr>
+  `;
+
+  let sorted = Object.keys(stats).sort((a,b)=>
+    stats[b].pts - stats[a].pts ||
+    (stats[b].pf-stats[b].pa)-(stats[a].pf-stats[a].pa)
+  );
+
+  sorted.forEach(p=>{
+    let r = b.insertRow();
+    r.insertCell(0).innerText = p;
+    r.insertCell(1).innerText = stats[p].pts;
+    r.insertCell(2).innerText = stats[p].pf - stats[p].pa;
+  });
+}
+
+renderMatches();
+
+</script>
+
+</body>
+</html>
